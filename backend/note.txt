@@ -5,6 +5,24 @@
 启动后端：
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
+-------------------------
+Python 3.13 兼容性问题解决方案
+-------------------------
+问题：tiktoken 包与 Python 3.13 不兼容，PyO3 最大支持 Python 3.12
+
+解决方案1（推荐）：使用环境变量
+在 Windows PowerShell 中运行：
+$env:PYO3_USE_ABI3_FORWARD_COMPATIBILITY = "1"
+pip install -r requirements_win_py313.txt
+
+或者运行提供的脚本：
+.\install_requirements.ps1
+
+解决方案2：使用修改后的requirements文件
+pip install -r requirements_win_py313_fixed.txt
+
+解决方案3：使用不包含tiktoken的requirements文件
+pip install -r requirements_win_py313_alternative.txt
 
 -------------------------
 曾经出现问题

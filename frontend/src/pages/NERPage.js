@@ -1,50 +1,43 @@
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { TextInput } from '../components/shared/ModelOptions';
 
 const color_map = {
-  'DATE': "#FF9800", // 原色
-  'AGE': "#E91E63", // 原色
-  'SIGN_SYMPTOM': "#FF0000", // 鲜红
-  'TIME': "#673AB7", // 原色
-  'HEIGHT': "#3F51B5", // 原色
-  'CLINICAL_EVENT': "#2196F3", // 原色
-  'SHAPE': "#03A9F4", // 原色
-  'FREQUENCY': "#00BCD4", // 原色
-  'BIOLOGICAL_STRUCTURE': "#009688", // 原色
-  'AREA': "#4CAF50", // 原色
-  'WEIGHT': "#8BC34A", // 原色
-  'TEXTURE': "#CDDC39", // 原色
-  'COREFERENCE': "#FFEB3B", // 原色
-  'MEDICATION': "#FFC107", // 原色
-  'MASS': "#FF9800", // 原色
-  'SEVERITY': "#FF5722", // 原色
-  'BIOLOGICAL_ATTRIBUTE': "#795548", // 原色
-  'DISEASE_DISORDER': "#00FF00", // 鲜绿
-  'DURATION': "#607D8B", // 原色
-  'VOLUME': "#D32F2F", // 调整后，深红
-  'THERAPEUTIC_PROCEDURE': "#C2185B", // 原色
-  'ADMINISTRATION': "#7B1FA2", // 原色
-  'ACTIVITY': "#512DA8", // 原色
-  'SUBJECT': "#303F9F", // 原色
-  'FAMILY_HISTORY': "#1976D2", // 原色
-  'HISTORY': "#0288D1", // 原色
-  'QUANTITATIVE_CONCEPT': "#0097A7", // 原色
-  'LAB_VALUE': "#00796B", // 原色
-  'DETAILED_DESCRIPTION': "#388E3C", // 原色
-  'DIAGNOSTIC_PROCEDURE': "#689F38", // 原色
-  'NONBIOLOGICAL_LOCATION': "#AFB42B", // 原色
-  'OUTCOME': "#FBC02D", // 原色
-  'SEX': "#FFA000", // 原色
-  'COLOR': "#F57C00", // 原色
-  'QUALITATIVE_CONCEPT': "#E64A19", // 原色
-  'DISTANCE': "#5D4037", // 原色
-  'PERSONAL_BACKGROUND': "#616161", // 原色
-  'OTHER_ENTITY': "#455A64", // 原色
-  'OTHER_EVENT': "#C62828", // 原色
-  'DOSAGE': "#AD1457", // 原色
-  'OCCUPATION': "#880E4F", // 原色
-  'COMBINED_BIO_SYMPTOM': "#FF4500",  // 为合并实体添加一个新颜色
+  'COMPANY': "#FF9800", // 公司 - 橙色
+  'PRODUCT': "#E91E63", // 产品 - 粉红色
+  'INDICATOR': "#FF0000", // 指标 - 红色
+  'REGULATION': "#673AB7", // 法规 - 紫色
+  'CURRENCY': "#3F51B5", // 货币 - 蓝色
+  'MARKET': "#2196F3", // 市场 - 天蓝色
+  'RISK': "#03A9F4", // 风险 - 浅蓝色
+  'ACCOUNT': "#00BCD4", // 账户 - 青色
+  'INSTRUMENT': "#009688", // 金融工具 - 绿色
+  'PERSON': "#4CAF50", // 人名 - 深绿色
+  'FUND': "#8BC34A", // 基金 - 浅绿色
+  'BOND': "#CDDC39", // 债券 - 黄绿色
+  'STOCK': "#FFC107", // 股票 - 黄色
+  'OPTION': "#FF9800", // 期权 - 橙色
+  'FUTURE': "#FF5722", // 期货 - 深橙色
+  'INSURANCE': "#795548", // 保险 - 棕色
+  'BANK': "#607D8B", // 银行 - 蓝灰色
+  'SECURITIES': "#D32F2F", // 证券 - 深红色
+  'INVESTMENT': "#C2185B", // 投资 - 深粉红色
+  'TAX': "#7B1FA2", // 税务 - 深紫色
+  'COMPLIANCE': "#512DA8", // 合规 - 深蓝色
+  'DERIVATIVE': "#303F9F", // 衍生品 - 深蓝紫色
+  'PORTFOLIO': "#1976D2", // 投资组合 - 蓝色
+  'ASSET': "#0288D1", // 资产 - 浅蓝色
+  'LIABILITY': "#0097A7", // 负债 - 青色
+  'EQUITY': "#00796B", // 股权 - 深青色
+  'REVENUE': "#388E3C", // 收入 - 绿色
+  'EXPENSE': "#689F38", // 费用 - 浅绿色
+  'PROFIT': "#AFB42B", // 利润 - 黄绿色
+  'LOSS': "#FBC02D", // 损失 - 黄色
+  'INTEREST': "#FFA000", // 利息 - 橙色
+  'DIVIDEND': "#F57C00", // 股息 - 深橙色
+  'YIELD': "#E64A19", // 收益率 - 深红色
+  'VOLATILITY': "#5D4037", // 波动率 - 深棕色
+  'LIQUIDITY': "#616161", // 流动性 - 灰色
+  'OTHER_FINANCIAL': "#455A64", // 其他金融实体 - 深灰色
 };
 
 const NERPage = () => {
@@ -52,27 +45,29 @@ const NERPage = () => {
   const [result, setResult] = useState('');
   const [coloredResult, setColoredResult] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [termTypes, setTermTypes] = useState({
-    symptom: false,
-    disease: false,
-    therapeuticProcedure: false,
-    allMedicalTerms: false,
+  const [entityTypes, setEntityTypes] = useState({
+    company: false,
+    product: false,
+    indicator: false,
+    regulation: false,
+    allFinancialEntities: false,
   });
   const [options, setOptions] = useState({
-    combineBioStructure: false,
+    combineRelatedEntities: false,
   });
 
-  const handleTermTypeChange = (e) => {
+  const handleEntityTypeChange = (e) => {
     const { name, checked } = e.target;
-    if (name === 'allMedicalTerms') {
-      setTermTypes({
-        symptom: false,
-        disease: false,
-        therapeuticProcedure: false,
-        allMedicalTerms: checked,
+    if (name === 'allFinancialEntities') {
+      setEntityTypes({
+        company: false,
+        product: false,
+        indicator: false,
+        regulation: false,
+        allFinancialEntities: checked,
       });
     } else {
-      setTermTypes({ ...termTypes, [name]: checked });
+      setEntityTypes({ ...entityTypes, [name]: checked });
     }
   };
 
@@ -83,19 +78,19 @@ const NERPage = () => {
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://172.20.116.213:8000/api/ner', {
+      const response = await fetch('http://localhost:8000/api/ner', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text: input, options, termTypes }),
+        body: JSON.stringify({ text: input, options, entityTypes }),
       });
       const data = await response.json();
       setResult(JSON.stringify(data, null, 2));
       setColoredResult(generateColoredResult(data.text, data.entities));
     } catch (error) {
       console.error('Error:', error);
-      setResult('An error occurred while processing the request.');
+      setResult('处理请求时发生错误。');
       setColoredResult('');
     }
     setIsLoading(false);
@@ -103,18 +98,20 @@ const NERPage = () => {
 
   const generateColoredResult = (text, entities) => {
     let result = text;
+    if (!entities || entities.length === 0) return text;
+    
     entities.sort((a, b) => b.start - a.start);
     
     for (const entity of entities) {
       const color = color_map[entity.entity_group] || '#000000';
       let highlightedEntity;
       
-      if (entity.entity_group === 'COMBINED_BIO_SYMPTOM' && entity.original_entities) {
-        const [bioStructure, symptom] = entity.original_entities;
+      if (entity.entity_group === 'COMBINED_RELATED_ENTITIES' && entity.original_entities) {
+        const [entity1, entity2] = entity.original_entities;
         highlightedEntity = `<span style="background-color: ${color}; padding: 2px; border-radius: 3px;">
-          <span style="border-bottom: 2px solid ${color_map[bioStructure.entity_group]};">${bioStructure.word}</span> 
-          <span style="border-bottom: 2px solid ${color_map[symptom.entity_group]};">${symptom.word}</span>
-          <sub>${bioStructure.entity_group}+${symptom.entity_group}</sub>
+          <span style="border-bottom: 2px solid ${color_map[entity1.entity_group] || '#000000'};">${entity1.word}</span> 
+          <span style="border-bottom: 2px solid ${color_map[entity2.entity_group] || '#000000'};">${entity2.word}</span>
+          <sub>${entity1.entity_group}+${entity2.entity_group}</sub>
         </span>`;
       } else {
         highlightedEntity = `<span style="background-color: ${color}; padding: 2px; border-radius: 3px;">
@@ -129,83 +126,104 @@ const NERPage = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">医疗命名实体识别 🏥</h1>
+    <div className="max-w-4xl mx-auto">
+      <h1 className="text-3xl font-bold mb-6 text-blue-800">金融实体识别 💰</h1>
+      
       <div className="bg-white shadow-md rounded-lg p-6 mb-6">
-        <h2 className="text-xl font-semibold mb-4">输入医疗文本</h2>
-        <TextInput
+        <h2 className="text-xl font-semibold mb-4 text-gray-800">输入金融文本</h2>
+        <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          rows={4}
-          placeholder="请输入需要进行命名实体识别的医疗文本..."
+          rows={6}
+          className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="请输入需要进行实体识别的金融文本，例如：'中国平安保险股份有限公司发布了2024年第一季度财报，净利润同比增长15%，主要受益于寿险业务和投资业务的良好表现。'"
         />
         
-        <h3 className="text-lg font-semibold mb-2">医疗术语类型</h3>
-        <div className="mb-4">
-          <label>
+        <h3 className="text-lg font-semibold mb-3 mt-4 text-gray-700">金融实体类型</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              name="symptom"
-              checked={termTypes.symptom}
-              onChange={handleTermTypeChange}
+              name="company"
+              checked={entityTypes.company}
+              onChange={handleEntityTypeChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
             />
-            症状
+            <span className="text-sm">公司</span>
           </label>
-          <label className="ml-4">
+          <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              name="disease"
-              checked={termTypes.disease}
-              onChange={handleTermTypeChange}
+              name="product"
+              checked={entityTypes.product}
+              onChange={handleEntityTypeChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
             />
-            疾病
+            <span className="text-sm">产品</span>
           </label>
-          <label className="ml-4">
+          <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              name="therapeuticProcedure"
-              checked={termTypes.therapeuticProcedure}
-              onChange={handleTermTypeChange}
+              name="indicator"
+              checked={entityTypes.indicator}
+              onChange={handleEntityTypeChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
             />
-            治疗程序
+            <span className="text-sm">指标</span>
           </label>
-          <label className="ml-4">
+          <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              name="allMedicalTerms"
-              checked={termTypes.allMedicalTerms}
-              onChange={handleTermTypeChange}
+              name="regulation"
+              checked={entityTypes.regulation}
+              onChange={handleEntityTypeChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
             />
-            所有医疗术语
+            <span className="text-sm">法规</span>
+          </label>
+          <label className="flex items-center space-x-2 cursor-pointer col-span-2 md:col-span-4">
+            <input
+              type="checkbox"
+              name="allFinancialEntities"
+              checked={entityTypes.allFinancialEntities}
+              onChange={handleEntityTypeChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-sm font-medium">识别所有金融实体类型</span>
           </label>
         </div>
 
-        <h3 className="text-lg font-semibold mb-2">选项</h3>
+        <h3 className="text-lg font-semibold mb-3 text-gray-700">高级选项</h3>
         <div className="mb-4">
-          <label>
+          <label className="flex items-center space-x-2 cursor-pointer">
             <input
               type="checkbox"
-              name="combineBioStructure"
-              checked={options.combineBioStructure}
+              name="combineRelatedEntities"
+              checked={options.combineRelatedEntities}
               onChange={handleOptionChange}
+              className="rounded text-blue-600 focus:ring-blue-500"
             />
-            合并生物结构和症状
+            <span className="text-sm">合并相关实体（如公司+产品）</span>
           </label>
         </div>
 
         <button
           onClick={handleSubmit}
           disabled={isLoading}
-          className={`bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors ${
+            isLoading ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
         >
-          {isLoading ? '处理中...' : '识别实体'}
+          {isLoading ? '识别中...' : '识别金融实体'}
         </button>
       </div>
+
       {coloredResult && (
         <div className="bg-white shadow-md rounded-lg p-6 mb-6">
-          <h2 className="text-xl font-semibold mb-4">识别结果</h2>
+          <h2 className="text-xl font-semibold mb-4 text-gray-800">识别结果</h2>
           <div 
             dangerouslySetInnerHTML={{ __html: coloredResult }} 
+            className="p-4 bg-gray-50 rounded-md"
             style={{
               lineHeight: '2',
               wordBreak: 'break-word'
@@ -213,15 +231,19 @@ const NERPage = () => {
           />
         </div>
       )}
+
       {result && (
-        <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6" role="alert">
-          <p className="font-bold">JSON 结果：</p>
-          <pre>{result}</pre>
+        <div className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-6 rounded-md" role="alert">
+          <p className="font-bold mb-2">API 返回结果：</p>
+          <pre className="text-sm overflow-x-auto">{result}</pre>
         </div>
       )}
-      <div className="flex items-center text-yellow-700 bg-yellow-100 p-4 rounded-md">
-        <AlertCircle className="mr-2" />
-        <span>这是演示版本, 并非所有功能都可以正常工作。更多功能需要您来增强并实现。</span>
+
+      <div className="flex items-center text-amber-700 bg-amber-100 p-4 rounded-md">
+        <AlertCircle className="mr-2 flex-shrink-0" />
+        <span className="text-sm">
+          系统将自动识别文本中的金融实体，包括公司名称、金融产品、经济指标、法规政策、货币类型、市场信息、风险类型、账户类型、金融工具和人员等。
+        </span>
       </div>
     </div>
   );
